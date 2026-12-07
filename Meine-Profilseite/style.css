@@ -1,0 +1,167 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #edf5e9;
+  color: #15291e;
+  font-family: system-ui, sans-serif;
+  line-height: 1.65;
+}
+
+#start {
+  background: linear-gradient(125deg, #10271d, #205438);
+  color: #f1faec;
+  border-bottom: 0.35rem solid #a6ed68;
+  padding: 1.25rem 1.25rem 3.5rem;
+}
+
+nav,
+.einleitung,
+main,
+footer {
+  max-width: 62rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding-bottom: 1rem;
+  margin-bottom: 2.75rem;
+  border-bottom: 1px solid #72977c;
+}
+
+.einleitung p {
+  max-width: 35rem;
+  margin-bottom: 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  line-height: 1.1;
+  color: #bbf38b;
+}
+
+h2 {
+  margin-top: 0;
+  line-height: 1.2;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+a[href^="#"] {
+  font-weight: 650;
+}
+
+a:hover,
+a:focus-visible {
+  text-decoration-thickness: 0.18em;
+}
+
+main,
+footer {
+  padding: 1.25rem;
+}
+
+main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding-top: 1.75rem;
+}
+
+.karte {
+  min-width: 0;
+  background: #fbfef8;
+  border: 1px solid #c5d8bf;
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+#ueber-mich {
+  flex: 1 1 19rem;
+}
+
+#ueber-mich p {
+  margin-bottom: 0;
+}
+
+#hobbys {
+  flex: 2 1 25rem;
+  background: #e0efda;
+}
+
+.hobbyliste li::marker {
+  color: #28714e;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+}
+
+caption {
+  font-weight: 650;
+  text-align: left;
+  margin-bottom: 0.5rem;
+}
+
+th,
+td {
+  border-bottom: 1px solid #d5ddd2;
+  padding: 0.5rem;
+  text-align: left;
+}
+
+thead {
+  background: #d3e8cb;
+}
+
+#kanaele {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+#kanaele h2 {
+  margin: 0;
+}
+
+.kanalliste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kanalliste a {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  border-radius: 2rem;
+  background: #204e35;
+  color: #f1faec;
+}
+
+.kanalliste a:hover,
+.kanalliste a:focus-visible {
+  background: #163d2a;
+}
+
+footer {
+  padding-top: 0;
+}
+
