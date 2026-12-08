@@ -17,6 +17,11 @@ body {
   padding: 1.25rem 1.25rem 3.5rem;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+.menue,
 nav,
 .einleitung,
 main,
@@ -163,5 +168,59 @@ thead {
 
 footer {
   padding-top: 0;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #72977c;
+  border-radius: 0.55rem;
+  background: #204e35;
+  color: #f1faec;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #163d2a;
+}
+
+button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.menue button,
+#hobbys button {
+  margin-bottom: 0.75rem;
+}
+
+#hobbys button[aria-controls="dnd-info"] {
+  margin-top: 1rem;
+}
+
+#quiz {
+  flex: 1 1 100%;
+}
+
+#quiz fieldset {
+  min-width: 0;
+  margin: 0 0 1rem;
+  border: 1px solid #c5d8bf;
+  border-radius: 0.55rem;
+}
+
+#quiz label {
+  display: block;
+}
+
+.antwort,
+#quiz-ergebnis {
+  margin: 0;
+  font-weight: 650;
+}
+
+.antwort:not(:empty),
+#quiz-ergebnis:not(:empty) {
+  margin-top: 0.5rem;
 }
 
