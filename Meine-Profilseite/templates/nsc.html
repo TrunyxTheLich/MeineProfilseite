@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NSC-Generator – Trunyx</title>
+  <link rel="stylesheet" href="{{ url_for('profil_css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='nsc.css') }}">
+  <script src="{{ url_for('static', filename='nsc.js') }}" defer></script>
+</head>
+<body>
+  <header id="start">
+    <nav aria-label="Seitennavigation">
+      <a href="{{ url_for('profil') }}">Zur Profilseite</a>
+      <a href="{{ url_for('nsc.generator') }}" aria-current="page">NSC-Generator</a>
+    </nav>
+    <div class="einleitung">
+      <h1>NSC-Generator</h1>
+      <p>Würfle Namen und Rassen für deine nächste D&amp;D-Runde.</p>
+    </div>
+  </header>
+  <main>
+    <section class="karte nsc-karte" aria-labelledby="wuerfeln">
+      <h2 id="wuerfeln">NSCs würfeln</h2>
+      <form class="nsc-formular" method="post" action="{{ url_for('nsc.generator') }}">
+        <div>
+          <label for="anzahl">Anzahl NSCs</label>
+          <input id="anzahl" name="anzahl" type="number" min="1" max="1000" required
+                 value="{{ anzahl if anzahl is not none and 1 <= anzahl <= 1000 else 1 }}">
+        </div>
+        <button type="submit">Würfeln</button>
+      </form>
+      {% if fehler %}
+      <p role="alert">{{ fehler }}</p>
+      {% endif %}
+    </section>
+    {% if ergebnisse %}
+    <section class="karte nsc-karte" aria-labelledby="ergebnisse">
+      <h2 id="ergebnisse">Gewürfelte NSCs</h2>
+      <table id="nsc-tabelle">
+        <thead><tr><th scope="col">Name</th><th scope="col">Rasse</th></tr></thead>
+        <tbody>
+          {% for name, rasse in ergebnisse %}
+          <tr><td>{{ name }}</td><td>{{ rasse }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p id="nsc-seite" aria-live="polite">{{ ergebnisse|length }} NSCs</p>
+      <div class="nsc-aktionen">
+        <button type="button" id="nsc-zurueck" hidden>Zurück</button>
+        <button type="button" id="nsc-weiter" hidden>Weiter</button>
+        <button type="button" id="nsc-kopieren" hidden>Alle Namen kopieren</button>
+      </div>
+      <p id="nsc-kopierstatus" role="status"></p>
+      <label id="nsc-namen-label" for="nsc-namen" hidden>Namen zum manuellen Kopieren</label>
+      <textarea id="nsc-namen" rows="5" readonly hidden></textarea>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>

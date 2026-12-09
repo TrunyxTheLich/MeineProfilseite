@@ -1,0 +1,41 @@
+.nsc-karte {
+  flex: 1 1 100%;
+}
+
+.nsc-formular,
+.nsc-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.nsc-formular label,
+#nsc-namen-label {
+  display: block;
+}
+
+.nsc-formular input,
+#nsc-namen {
+  border: 1px solid #72977c;
+  border-radius: 0.55rem;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+.nsc-formular input {
+  width: 7rem;
+}
+
+#nsc-namen {
+  width: 100%;
+}
+
+.nsc-aktionen button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+#nsc-kopierstatus:empty {
+  margin: 0;
+}
