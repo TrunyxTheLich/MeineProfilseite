@@ -39,3 +39,7 @@
 #nsc-kopierstatus:empty {
   margin: 0;
 }
+
+.nsc-wert {
+  display: block;
+}
