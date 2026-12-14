@@ -22,7 +22,7 @@
   <main>
     <section class="karte nsc-karte" aria-labelledby="wuerfeln">
       <h2 id="wuerfeln">NSCs würfeln</h2>
-      <form class="nsc-formular" method="post" action="{{ url_for('nsc.generator') }}">
+      <form class="nsc-formular" method="post" action="{{ url_for('nsc.generator_wuerfeln') }}">
         <div>
           <label for="anzahl">Anzahl NSCs</label>
           <input id="anzahl" name="anzahl" type="number" min="1" max="1000" required

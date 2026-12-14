@@ -23,31 +23,44 @@ def werte_wuerfeln():
             return werte
 
 
-def nsc_wuerfeln(anzahl):
+def bereinigte_eintraege(eintraege):
+    return [eintrag.strip() for eintrag in eintraege if eintrag and eintrag.strip()]
+
+
+def namen_und_rassen_laden():
     with closing(sqlite3.connect(f"{DATENBANK.as_uri()}?mode=ro", uri=True)) as db:
         namen = db.execute("SELECT Vorname, Nachname FROM Namen ORDER BY id").fetchall()
         rassen = db.execute("SELECT Rassen FROM Rassen ORDER BY id").fetchall()
 
+    vornamen = bereinigte_eintraege(vorname for vorname, _ in namen)
+    nachnamen = bereinigte_eintraege(nachname for _, nachname in namen)
+    return vornamen, nachnamen, bereinigte_eintraege(rasse for (rasse,) in rassen)
+
+
+def professionen_laden():
     # Beide Versionen lesen die Professionen aus derselben Datei, wenn sie nebeneinander liegen.
     professionsdatenbank = DESKTOP_DATENBANK if DESKTOP_DATENBANK.is_file() else DATENBANK
     with closing(sqlite3.connect(f"{professionsdatenbank.as_uri()}?mode=ro", uri=True)) as db:
         zeilen = db.execute("SELECT name FROM profession ORDER BY id").fetchall()
-    professionen = [name.strip() for (name,) in zeilen if name and name.strip()]
-    if not professionen:
-        professionen = ["Keine Profession eingetragen"]
+    return bereinigte_eintraege(name for (name,) in zeilen) or ["Keine Profession eingetragen"]
 
-    vornamen = [vorname.strip() for vorname, _ in namen if vorname and vorname.strip()]
-    nachnamen = [nachname.strip() for _, nachname in namen if nachname and nachname.strip()]
-    rassen = [rasse.strip() for (rasse,) in rassen if rasse and rasse.strip()]
+
+def einzelnen_nsc_wuerfeln(vornamen, nachnamen, rassen, professionen):
+    return (
+        f"{random.choice(vornamen)} {random.choice(nachnamen)}",
+        random.choice(rassen),
+        random.choice(professionen),
+        werte_wuerfeln(),
+    )
+
+
+def nsc_wuerfeln(anzahl):
+    vornamen, nachnamen, rassen = namen_und_rassen_laden()
+    professionen = professionen_laden()
     if not (vornamen and nachnamen and rassen):
         return []
 
     return [
-        (
-            f"{random.choice(vornamen)} {random.choice(nachnamen)}",
-            random.choice(rassen),
-            random.choice(professionen),
-            werte_wuerfeln(),
-        )
+        einzelnen_nsc_wuerfeln(vornamen, nachnamen, rassen, professionen)
         for _ in range(anzahl)
     ]
