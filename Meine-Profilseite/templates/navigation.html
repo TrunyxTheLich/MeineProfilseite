@@ -1,0 +1,5 @@
+<nav class="hauptnavigation" aria-label="Hauptnavigation">
+  <a href="{{ url_for('profil') }}"{% if request.endpoint == 'profil' %} aria-current="page"{% endif %}>Profilseite</a>
+  <a href="{{ url_for('nsc.generator') }}"{% if request.blueprint == 'nsc' %} aria-current="page"{% endif %}>NSC-Generator</a>
+  <a href="{{ url_for('begegnungen.planer') }}"{% if request.blueprint == 'begegnungen' %} aria-current="page"{% endif %}>Begegnungsplaner</a>
+</nav>

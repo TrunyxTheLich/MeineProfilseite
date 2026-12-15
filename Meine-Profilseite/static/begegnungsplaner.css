@@ -1,0 +1,73 @@
+.planer {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.planer-sprung {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.planer details {
+  padding: .65rem 0;
+  border-top: 1px solid #c5d8bf;
+}
+
+.planer details details {
+  margin-left: .75rem;
+}
+
+.planer summary {
+  cursor: pointer;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.planer form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin: .75rem 0;
+}
+
+.planer form label {
+  display: grid;
+  gap: .25rem;
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.planer input:not([type="checkbox"]),
+.planer select,
+.planer textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #72977c;
+  border-radius: .4rem;
+  background: #fff;
+  color: inherit;
+  padding: .5rem;
+  font: inherit;
+}
+
+.planer button {
+  max-width: 100%;
+  border: 1px solid #205438;
+  border-radius: .4rem;
+  background: #205438;
+  color: #fff;
+  padding: .5rem .85rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.planer .planer-loeschen label {
+  display: block;
+}
+
+.planer-loeschen button {
+  border-color: #8e3b32;
+  background: transparent;
+  color: #83372f;
+}

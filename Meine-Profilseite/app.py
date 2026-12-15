@@ -1,18 +1,22 @@
+import secrets
 from pathlib import Path
 
-from flask import Flask, redirect, send_from_directory, url_for
+from flask import Flask, redirect, render_template, send_from_directory, url_for
 
+from begegnungs_controller import begegnungen
 from nsc_controller import nsc
 
 PROJEKTORDNER = Path(__file__).resolve().parent
 app = Flask(__name__)
+app.secret_key = secrets.token_hex(32)
 app.register_blueprint(nsc)
+app.register_blueprint(begegnungen)
 
 
-@app.get("/")
 @app.get("/index.html")
+@app.get("/")
 def profil():
-    return send_from_directory(PROJEKTORDNER, "index.html")
+    return render_template("index.html")
 
 
 @app.get("/style.css")

@@ -1,4 +1,3 @@
-// Jeder Umschalter steuert das Element, dessen ID in aria-controls steht.
 document.querySelectorAll(".umschalter").forEach((schalter) => {
   const bereich = document.getElementById(schalter.getAttribute("aria-controls"));
 
@@ -23,7 +22,7 @@ quiz.addEventListener("submit", (event) => {
 
   fragen.forEach((frage) => {
     const auswahl = frage.querySelector("input:checked");
-    const richtig = auswahl.value === frage.dataset.richtig;
+    const richtig = auswahl !== null && auswahl.value === frage.dataset.richtig;
     frage.querySelector(".antwort").textContent = richtig ? "Richtig!" : "Leider falsch.";
 
     if (richtig) {
@@ -34,7 +33,6 @@ quiz.addEventListener("submit", (event) => {
   ergebnis.textContent = `${punkte} von ${fragen.length} Antworten richtig.`;
 });
 
-// Sobald sich eine Antwort ändert, gilt die bisherige Auswertung nicht mehr.
 quiz.addEventListener("change", () => {
   fragen.forEach((frage) => {
     frage.querySelector(".antwort").textContent = "";

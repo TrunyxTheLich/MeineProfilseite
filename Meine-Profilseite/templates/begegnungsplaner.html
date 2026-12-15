@@ -1,0 +1,168 @@
+{% macro verborgen(aktion, abschnitt, nummer=none, monster_id=none) %}
+  <input type="hidden" name="token" value="{{ token }}">
+  <input type="hidden" name="aktion" value="{{ aktion }}">
+  <input type="hidden" name="abschnitt" value="{{ abschnitt }}">
+  {% if nummer is not none %}<input type="hidden" name="id" value="{{ nummer }}">{% endif %}
+  {% if monster_id is not none %}<input type="hidden" name="monster_id" value="{{ monster_id }}">{% endif %}
+{% endmacro %}
+{% macro loeschen(aktion, abschnitt, nummer, text) %}
+  <form method="post" class="planer-loeschen">
+    {{ verborgen(aktion, abschnitt, nummer) }}
+    <label><input type="checkbox" name="bestaetigen" value="ja" required> {{ text }}</label>
+    <button type="submit">Löschen</button>
+  </form>
+{% endmacro %}
+{% macro monsterformular(monster=none) %}
+  <form method="post">
+    {{ verborgen("monster_speichern", "monster", monster.id if monster else none) }}
+    <label>Name <input name="name" value="{{ monster.name if monster else '' }}" required></label>
+    <label>Trefferpunkte <input name="tp" type="number" min="1" value="{{ monster.tp if monster else '' }}" required></label>
+    <label>Rüstungsklasse <input name="rk" type="number" min="1" value="{{ monster.rk if monster else '' }}" required></label>
+    <label>Challenge Rating <input name="cr" value="{{ monster.cr if monster and monster.cr is not none else '' }}" placeholder="z. B. 1/4"></label>
+    <button type="submit">{{ "Änderungen speichern" if monster else "Monster anlegen" }}</button>
+  </form>
+{% endmacro %}
+{% macro begegnungsformular(begegnung=none) %}
+  <form method="post">
+    {{ verborgen("begegnung_speichern", "begegnungen", begegnung.id if begegnung else none) }}
+    <label>Name <input name="name" value="{{ begegnung.name if begegnung else '' }}" required></label>
+    <label>Notizen <textarea name="notizen" rows="2">{{ begegnung.notizen if begegnung else '' }}</textarea></label>
+    <button type="submit">{{ "Änderungen speichern" if begegnung else "Begegnung anlegen" }}</button>
+  </form>
+{% endmacro %}
+{% macro angriffsformular(monster_id, angriff=none) %}
+  <form method="post">
+    {{ verborgen("angriff_speichern", "monster-" ~ monster_id, angriff[0] if angriff else none, monster_id) }}
+    <label>Name <input name="name" value="{{ angriff[1] if angriff else '' }}" required></label>
+    <label>Bonus <input name="bonus" type="number" value="{{ angriff[2] if angriff else '' }}" required></label>
+    <label>Schadenswurf <input name="wurf" value="{{ angriff[3] if angriff else '' }}" placeholder="z. B. 1W6+2" required></label>
+    <button type="submit">{{ "Angriff speichern" if angriff else "Angriff hinzufügen" }}</button>
+  </form>
+{% endmacro %}
+{% macro gegenstandsformular(monster_id, gegenstand=none) %}
+  <form method="post">
+    {{ verborgen("gegenstand_speichern", "monster-" ~ monster_id, gegenstand[0] if gegenstand else none, monster_id) }}
+    <label>Name <input name="name" value="{{ gegenstand[1] if gegenstand else '' }}" required></label>
+    <label>Zuordnung
+      <select name="art">
+        <option value="ausruestung">Ausrüstung</option>
+        <option value="beute"{% if gegenstand and gegenstand[2] == "beute" %} selected{% endif %}>Beute</option>
+      </select>
+    </label>
+    <label>Anzahl <input name="anzahl" type="number" min="1" value="{{ gegenstand[3] if gegenstand else 1 }}" required></label>
+    <button type="submit">{{ "Gegenstand speichern" if gegenstand else "Gegenstand hinzufügen" }}</button>
+  </form>
+{% endmacro %}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Begegnungsplaner – Trunyx</title>
+  <link rel="stylesheet" href="{{ url_for('profil_css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='begegnungsplaner.css') }}">
+</head>
+<body>
+  <header id="start">
+    {% include "navigation.html" %}
+    <div class="einleitung"><h1>Begegnungsplaner</h1></div>
+  </header>
+  <main class="planer">
+    {% if fehler %}
+      <section class="karte">
+        <h2>Aktion fehlgeschlagen</h2>
+        <p role="alert">{{ fehler }}</p>
+        <a href="{{ url_for('begegnungen.planer') }}">Zurück zum Planer</a>
+      </section>
+    {% else %}
+      {% if ergebnis and bewertete_begegnung is none %}
+        <section class="karte" role="status"><h2>{{ ergebnis[0] }}</h2><p>{{ ergebnis[1] }}</p></section>
+      {% endif %}
+      <div class="planer-sprung"><a href="#monster">Monster</a><a href="#begegnungen">Begegnungen</a></div>
+      <section class="karte" id="monster">
+        <h2>Monster</h2>
+        <details><summary>Neues Monster</summary>{{ monsterformular() }}</details>
+        {% for monster in monsterliste %}
+        <details id="monster-{{ monster.id }}">
+          <summary>{{ monster.name }} · {{ monster.tp }} TP · RK {{ monster.rk }} · CR {{ monster.cr if monster.cr is not none else "offen" }}</summary>
+          {{ monsterformular(monster) }}
+          <h3>Angriffe</h3>
+          {% for angriff in monster.angriffe %}
+            <details>
+              <summary>{{ angriff[1] }} · Bonus {{ '%+d' | format(angriff[2]) }} · {{ angriff[3] }}</summary>
+              {{ angriffsformular(monster.id, angriff) }}
+              <form method="post">
+                {{ verborgen("testangriff", "monster-" ~ monster.id) }}
+                <input type="hidden" name="name" value="{{ angriff[1] }}">
+                <input type="hidden" name="bonus" value="{{ angriff[2] }}">
+                <input type="hidden" name="wurf" value="{{ angriff[3] }}">
+                <label>Rüstungsklasse des Ziels <input name="ziel_rk" type="number" min="1" required></label>
+                <button type="submit">Testangriff berechnen</button>
+              </form>
+              {{ loeschen("angriff_loeschen", "monster-" ~ monster.id, angriff[0], "Angriff löschen") }}
+            </details>
+          {% endfor %}
+          <details><summary>Neuer Angriff</summary>{{ angriffsformular(monster.id) }}</details>
+          <h3>Ausrüstung und Beute</h3>
+          {% for gegenstand in monster.gegenstaende %}
+            <details>
+              <summary>{{ gegenstand[3] }} × {{ gegenstand[1] }} · {{ "Ausrüstung" if gegenstand[2] == "ausruestung" else "Beute" }}</summary>
+              {{ gegenstandsformular(monster.id, gegenstand) }}
+              {{ loeschen("gegenstand_loeschen", "monster-" ~ monster.id, gegenstand[0], "Gegenstand löschen") }}
+            </details>
+          {% endfor %}
+          <details><summary>Neuer Gegenstand</summary>{{ gegenstandsformular(monster.id) }}</details>
+          {{ loeschen("monster_loeschen", "monster", monster.id, "Monster samt Angriffen, Gegenständen und Begegnungszuordnungen löschen") }}
+        </details>
+        {% else %}
+          <p>Es sind noch keine Monster gespeichert.</p>
+        {% endfor %}
+      </section>
+      <section class="karte" id="begegnungen">
+        <h2>Begegnungen</h2>
+        <details><summary>Neue Begegnung</summary>{{ begegnungsformular() }}</details>
+        {% for begegnung in begegnungsliste %}
+        <details id="begegnung-{{ begegnung.id }}"{% if begegnung.id == bewertete_begegnung %} open{% endif %}>
+          <summary>{{ begegnung.name }}</summary>
+          {{ begegnungsformular(begegnung) }}
+          <h3>Gegner</h3>
+          <ul>
+            {% for monster in begegnung.monster %}
+              <li>{{ monster.anzahl }} × {{ monster.name }} · {{ monster.trefferpunkte }} TP · RK {{ monster.ruestungsklasse }}</li>
+            {% else %}
+              <li>Keine Monster zugeordnet.</li>
+            {% endfor %}
+          </ul>
+          {% if monsterliste %}
+            <form method="post">
+              {{ verborgen("monsteranzahl", "begegnung-" ~ begegnung.id, begegnung.id) }}
+              <label>Monster <select name="monster_id" required>
+                {% for monster in monsterliste %}<option value="{{ monster.id }}">{{ monster.name }}</option>{% endfor %}
+              </select></label>
+              <label>Gesamtanzahl <input name="anzahl" type="number" min="1" value="1" required></label>
+              <button type="submit">Anzahl speichern</button>
+            </form>
+          {% endif %}
+          {% if begegnung.monster %}
+            <form method="post" class="bewertungsformular">
+              {{ verborgen("bewerten", "begegnung-" ~ begegnung.id, begegnung.id) }}
+              <label>Stufen der Gruppe <input name="stufen" placeholder="z. B. 3,3,3,2" required></label>
+              <button type="submit">Schwierigkeit bewerten</button>
+            </form>
+            <div class="bewertungsergebnis" role="status" aria-live="polite">
+              {% if begegnung.id == bewertete_begegnung %}
+                <h3>{{ ergebnis[0] }}</h3><p>{{ ergebnis[1] }}</p>
+              {% endif %}
+            </div>
+          {% endif %}
+          {{ loeschen("begegnung_loeschen", "begegnungen", begegnung.id, "Begegnung samt Monsterzuordnungen löschen") }}
+        </details>
+        {% else %}
+          <p>Es sind noch keine Begegnungen gespeichert.</p>
+        {% endfor %}
+      </section>
+    {% endif %}
+  </main>
+  <script src="{{ url_for('static', filename='begegnungsplaner.js') }}" defer></script>
+</body>
+</html>

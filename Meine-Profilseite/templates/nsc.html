@@ -10,10 +10,7 @@
 </head>
 <body>
   <header id="start">
-    <nav aria-label="Seitennavigation">
-      <a href="{{ url_for('profil') }}">Zur Profilseite</a>
-      <a href="{{ url_for('nsc.generator') }}" aria-current="page">NSC-Generator</a>
-    </nav>
+    {% include "navigation.html" %}
     <div class="einleitung">
       <h1>NSC-Generator</h1>
       <p>Würfle Namen, Rassen und Professionen für deine nächste D&amp;D-Runde.</p>

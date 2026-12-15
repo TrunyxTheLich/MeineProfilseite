@@ -232,3 +232,8 @@ button:focus-visible {
   margin-top: 0.5rem;
 }
 
+
+.hauptnavigation [aria-current="page"] {
+  color: #bbf38b;
+  font-weight: 700;
+}

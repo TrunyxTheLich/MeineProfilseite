@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trunyx – Meine Profilseite</title>
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap-utilities.min.css"
+    integrity="sha384-HtbyCKUiLN8uMmwH0dzZw7WeluqKqf/Bk33GRXGDfKE2UBgjDndhIKVOJsOg/MIO"
+    crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css">
+  <script src="JavaScript.js" defer></script>
+</head>
+<body>
+  <header id="start">
+    {% include "navigation.html" %}
+    <div class="menue">
+      <button type="button" class="umschalter" aria-controls="seitennavigation"
+        aria-expanded="true" data-offen="Menü ausblenden" data-geschlossen="Menü einblenden" hidden>Menü ausblenden</button>
+    </div>
+    <nav id="seitennavigation" aria-label="Auf dieser Seite">
+      <a href="#ueber-mich">Über mich</a>
+      <a href="#hobbys">Hobbys</a>
+      <a href="#kanaele">Meine Kanäle</a>
+      <a href="#quiz">Hobby-Quiz</a>
+    </nav>
+    <div class="einleitung">
+      <h1>Hey, ich bin Trunyx!</h1>
+      <p>Meistens zocke ich. Sonst greife ich zum Stift, zum Würfel oder neuerdings zur Tastatur fürs Programmieren.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="karte" id="ueber-mich">
+      <h2>Über mich</h2>
+      <p>So bin ich zu meinen Hobbys gekommen: ausprobiert, Spaß gehabt, dabeigeblieben.
+        Als Nächstes will ich programmieren lernen. Diese Seite ist mein erstes kleines Experiment mit HTML und CSS.</p>
+    </section>
+
+    <section class="karte" id="hobbys">
+      <h2>Meine Hobbys</h2>
+      <ul class="hobbyliste">
+        <li>Gaming, wenn der Feierabend einen Startknopf braucht.</li>
+        <li>Zeichnen, wenn ich den Controller mal weglege.</li>
+        <li>D&amp;D, wenn der Würfel entscheiden darf.</li>
+      </ul>
+      <button type="button" class="umschalter" aria-controls="ausruestung"
+        aria-expanded="true" data-offen="Ausrüstung ausblenden" data-geschlossen="Ausrüstung anzeigen" hidden>Ausrüstung ausblenden</button>
+      <table id="ausruestung">
+        <caption>Meine Hobbys und was ich dafür brauche</caption>
+        <thead>
+          <tr>
+            <th scope="col">Hobby</th>
+            <th scope="col">Ausrüstung</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Gaming</td><td>Controller oder Maus und Tastatur</td></tr>
+          <tr><td>Zeichnen</td><td>Stift und Papier</td></tr>
+          <tr><td>D&amp;D</td><td>Charakterbogen und Würfel</td></tr>
+        </tbody>
+      </table>
+      <button type="button" class="umschalter" aria-controls="dnd-info"
+        aria-expanded="false" data-offen="D&amp;D-Tipp einklappen" data-geschlossen="D&amp;D-Tipp aufklappen" hidden>D&amp;D-Tipp aufklappen</button>
+      <p id="dnd-info" hidden>Auf dem Charakterbogen stehen die Werte und Fähigkeiten deiner Spielfigur.</p>
+    </section>
+
+    <section class="karte" id="quiz" hidden>
+      <h2>Hobby-Quiz</h2>
+      <form id="hobby-quiz">
+        <fieldset data-richtig="zeichnen">
+          <legend>1. Für welches Hobby brauche ich Stift und Papier?</legend>
+          <label><input type="radio" name="frage-1" value="gaming" required> Gaming</label>
+          <label><input type="radio" name="frage-1" value="zeichnen"> Zeichnen</label>
+          <p class="antwort" aria-live="polite"></p>
+        </fieldset>
+        <fieldset data-richtig="wuerfel">
+          <legend>2. Was brauche ich in D&amp;D neben dem Charakterbogen?</legend>
+          <label><input type="radio" name="frage-2" value="wuerfel" required> Würfel</label>
+          <label><input type="radio" name="frage-2" value="controller"> Einen Controller</label>
+          <p class="antwort" aria-live="polite"></p>
+        </fieldset>
+        <fieldset data-richtig="gaming">
+          <legend>3. Bei welchem Hobby nutze ich Maus und Tastatur oder einen Controller?</legend>
+          <label><input type="radio" name="frage-3" value="zeichnen" required> Zeichnen</label>
+          <label><input type="radio" name="frage-3" value="gaming"> Gaming</label>
+          <p class="antwort" aria-live="polite"></p>
+        </fieldset>
+        <button type="submit">Antworten prüfen</button>
+        <p id="quiz-ergebnis" role="status"></p>
+      </form>
+    </section>
+
+    <section class="karte" id="kanaele">
+      <h2>Hier findest du mich</h2>
+      <ul class="kanalliste d-flex flex-wrap gap-2 gap-sm-3">
+        <li><a href="https://www.youtube.com/@TrunyxTheMiniLich">YouTube</a></li>
+        <li><a href="https://www.twitch.tv/trunyxtheminilich">Twitch</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <a href="#start">Nach oben ↑</a>
+  </footer>
+</body>
+</html>
+

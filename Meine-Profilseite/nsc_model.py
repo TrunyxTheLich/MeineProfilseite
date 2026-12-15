@@ -18,13 +18,16 @@ def werte_wuerfeln():
             "Weisheit": random.randint(5, 20),
             "Charisma": random.randint(5, 20),
         }
-        # Bei einer zu hohen Summe würfeln wir alle sechs Werte neu.
         if sum(werte.values()) <= 81:
             return werte
 
 
 def bereinigte_eintraege(eintraege):
-    return [eintrag.strip() for eintrag in eintraege if eintrag and eintrag.strip()]
+    bereinigte_liste = []
+    for eintrag in eintraege:
+        if eintrag and eintrag.strip():
+            bereinigte_liste.append(eintrag.strip())
+    return bereinigte_liste
 
 
 def namen_und_rassen_laden():
@@ -38,7 +41,6 @@ def namen_und_rassen_laden():
 
 
 def professionen_laden():
-    # Beide Versionen lesen die Professionen aus derselben Datei, wenn sie nebeneinander liegen.
     professionsdatenbank = DESKTOP_DATENBANK if DESKTOP_DATENBANK.is_file() else DATENBANK
     with closing(sqlite3.connect(f"{professionsdatenbank.as_uri()}?mode=ro", uri=True)) as db:
         zeilen = db.execute("SELECT name FROM profession ORDER BY id").fetchall()
