@@ -237,3 +237,46 @@ button:focus-visible {
   color: #bbf38b;
   font-weight: 700;
 }
+.hauptnavigation form {
+  margin: 0;
+}
+
+.konto-abmelden {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 36rem) {
+  #start {
+    padding: 1rem 1rem 2rem;
+  }
+
+  nav {
+    margin-bottom: 1.25rem;
+  }
+
+  main,
+  footer {
+    padding-inline: .75rem;
+  }
+
+  .karte {
+    padding: 1rem;
+  }
+}
+@media (max-width: 36rem) {
+  h1 {
+    font-size: clamp(1.7rem, 8vw, 2.5rem);
+    overflow-wrap: anywhere;
+  }
+}

@@ -5,7 +5,6 @@ from pathlib import Path
 
 PROJEKTORDNER = Path(__file__).resolve().parent
 DATENBANK = PROJEKTORDNER / "daten" / "NSC Daten.db"
-DESKTOP_DATENBANK = PROJEKTORDNER.parent / "NSC-Generator" / "NSC Daten.db"
 
 
 def werte_wuerfeln():
@@ -41,8 +40,7 @@ def namen_und_rassen_laden():
 
 
 def professionen_laden():
-    professionsdatenbank = DESKTOP_DATENBANK if DESKTOP_DATENBANK.is_file() else DATENBANK
-    with closing(sqlite3.connect(f"{professionsdatenbank.as_uri()}?mode=ro", uri=True)) as db:
+    with closing(sqlite3.connect(f"{DATENBANK.as_uri()}?mode=ro", uri=True)) as db:
         zeilen = db.execute("SELECT name FROM profession ORDER BY id").fetchall()
     return bereinigte_eintraege(name for (name,) in zeilen) or ["Keine Profession eingetragen"]
 

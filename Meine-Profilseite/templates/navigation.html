@@ -2,4 +2,15 @@
   <a href="{{ url_for('profil') }}"{% if request.endpoint == 'profil' %} aria-current="page"{% endif %}>Profilseite</a>
   <a href="{{ url_for('nsc.generator') }}"{% if request.blueprint == 'nsc' %} aria-current="page"{% endif %}>NSC-Generator</a>
   <a href="{{ url_for('begegnungen.planer') }}"{% if request.blueprint == 'begegnungen' %} aria-current="page"{% endif %}>Begegnungsplaner</a>
+  {% if session.get("rolle") == "admin" %}
+    <a href="{{ url_for('konten.konto_anlegen') }}"{% if request.endpoint == 'konten.konto_anlegen' %} aria-current="page"{% endif %}>Konten anlegen</a>
+  {% endif %}
+  {% if session.get("konto_id") %}
+    <form method="post" action="{{ url_for('konten.abmelden') }}">
+      <input type="hidden" name="token" value="{{ formular_token() }}">
+      <button type="submit" class="konto-abmelden">Abmelden ({{ session.kontoname }})</button>
+    </form>
+  {% else %}
+    <a href="{{ url_for('konten.anmelden') }}">Anmelden</a>
+  {% endif %}
 </nav>

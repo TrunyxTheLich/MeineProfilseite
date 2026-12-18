@@ -21,6 +21,26 @@ CREATE TABLE IF NOT EXISTS encounters (
     notes TEXT NOT NULL DEFAULT ''
 );
 
+CREATE TABLE IF NOT EXISTS campaigns (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    notes TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS campaign_characters (
+    id INTEGER PRIMARY KEY,
+    campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+    name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 20)
+);
+CREATE INDEX IF NOT EXISTS campaign_characters_campaign_id
+    ON campaign_characters(campaign_id);
+
+CREATE TABLE IF NOT EXISTS campaign_encounters (
+    encounter_id INTEGER PRIMARY KEY REFERENCES encounters(id) ON DELETE CASCADE,
+    campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS encounter_monsters (
     encounter_id INTEGER NOT NULL REFERENCES encounters(id) ON DELETE CASCADE,
     monster_id INTEGER NOT NULL REFERENCES monsters(id),
@@ -66,25 +86,28 @@ class Begegnungsdatenbank:
     def datenbank_initialisieren(self):
         verbindung = self.datenbank_oeffnen()
         try:
-            verbindung.executescript(TABELLENSCHEMA)
-            self._cr_schema_aktualisieren(verbindung)
+            version = verbindung.execute("PRAGMA user_version").fetchone()[0]
+            if version == 0:
+                with verbindung:
+                    verbindung.executescript("BEGIN IMMEDIATE;\n" + TABELLENSCHEMA)
+                    self._cr_schema_aktualisieren(verbindung)
+                    verbindung.execute("PRAGMA user_version = 1")
         finally:
             verbindung.close()
 
 
     @staticmethod
     def _cr_schema_aktualisieren(verbindung):
-        with verbindung:
-            verbindung.execute("BEGIN IMMEDIATE")
-            spalten = verbindung.execute("PRAGMA table_info(monster_challenge)").fetchall()
-            for spalte in spalten:
-                spaltenname = spalte[1]
-                if spaltenname == "experience":
-                    verbindung.execute("ALTER TABLE monster_challenge DROP COLUMN experience")
-                    break
+        spalten = verbindung.execute("PRAGMA table_info(monster_challenge)").fetchall()
+        for spalte in spalten:
+            if spalte[1] == "experience":
+                verbindung.execute("ALTER TABLE monster_challenge DROP COLUMN experience")
+                break
 
 
-    def monster_anlegen(self, name, trefferpunkte, ruestungsklasse, grad=None):
+    def monster_anlegen(
+        self, name, trefferpunkte, ruestungsklasse, grad=None, *, angriffe=(), gegenstaende=()
+    ):
         name = self._monsterwerte_pruefen(name, trefferpunkte, ruestungsklasse)
         if grad is not None:
             grad = str(cr_lesen(grad))
@@ -101,6 +124,18 @@ class Begegnungsdatenbank:
                     verbindung.execute(
                         "INSERT INTO monster_challenge (monster_id, challenge_rating) VALUES (?, ?)",
                         (monster_id, grad),
+                    )
+                for angriffsname, bonus, wurf in angriffe:
+                    angriffsname, bonus, wurf = self._angriffswerte_pruefen(angriffsname, bonus, wurf)
+                    verbindung.execute(
+                        "INSERT INTO attacks (monster_id, name, attack_bonus, damage_roll) VALUES (?, ?, ?, ?)",
+                        (monster_id, angriffsname, bonus, wurf),
+                    )
+                for gegenstandsname, art, anzahl in gegenstaende:
+                    gegenstandsname = self._gegenstandswerte_pruefen(gegenstandsname, art, anzahl)
+                    verbindung.execute(
+                        "INSERT INTO monster_items (monster_id, name, art, anzahl) VALUES (?, ?, ?, ?)",
+                        (monster_id, gegenstandsname, art, anzahl),
                     )
                 return monster_id
         finally:
@@ -343,6 +378,171 @@ class Begegnungsdatenbank:
         finally:
             verbindung.close()
 
+
+    def charaktere_auflisten(self, kampagnen_id):
+        verbindung = self.datenbank_oeffnen()
+        try:
+            return verbindung.execute(
+                "SELECT id, name, level FROM campaign_characters WHERE campaign_id = ? ORDER BY name, id",
+                (kampagnen_id,),
+            ).fetchall()
+        finally:
+            verbindung.close()
+
+    def gruppenstufen_laden(self, begegnungs_id, charakter_ids=None):
+        verbindung = self.datenbank_oeffnen()
+        try:
+            zeilen = verbindung.execute(
+                """
+                SELECT campaign_characters.id, campaign_characters.level
+                FROM campaign_encounters
+                JOIN campaign_characters USING (campaign_id)
+                WHERE encounter_id = ?
+                ORDER BY campaign_characters.name, campaign_characters.id
+                """,
+                (begegnungs_id,),
+            ).fetchall()
+        finally:
+            verbindung.close()
+
+        if charakter_ids is None:
+            return [stufe for _, stufe in zeilen]
+
+        stufen_nach_id = dict(zeilen)
+        stufen = []
+        for charakter_id in dict.fromkeys(charakter_ids):
+            if charakter_id not in stufen_nach_id:
+                raise ValueError("Ein ausgewählter Charakter gehört nicht zur Kampagne dieser Begegnung.")
+            stufen.append(stufen_nach_id[charakter_id])
+        return stufen
+
+    def charakter_anlegen(self, kampagnen_id, name, stufe):
+        name = self._charakterwerte_pruefen(name, stufe)
+        verbindung = self.datenbank_oeffnen()
+        try:
+            with verbindung:
+                verbindung.execute(
+                    "INSERT INTO campaign_characters (campaign_id, name, level) VALUES (?, ?, ?)",
+                    (kampagnen_id, name, stufe),
+                )
+        finally:
+            verbindung.close()
+
+    def charakter_bearbeiten(self, charakter_id, name, stufe):
+        name = self._charakterwerte_pruefen(name, stufe)
+        verbindung = self.datenbank_oeffnen()
+        try:
+            with verbindung:
+                ergebnis = verbindung.execute(
+                    "UPDATE campaign_characters SET name = ?, level = ? WHERE id = ?",
+                    (name, stufe, charakter_id),
+                )
+                if ergebnis.rowcount == 0:
+                    raise ValueError("Der Spielercharakter wurde nicht gefunden.")
+        finally:
+            verbindung.close()
+
+    def charakter_loeschen(self, charakter_id):
+        verbindung = self.datenbank_oeffnen()
+        try:
+            with verbindung:
+                ergebnis = verbindung.execute(
+                    "DELETE FROM campaign_characters WHERE id = ?", (charakter_id,)
+                )
+                if ergebnis.rowcount == 0:
+                    raise ValueError("Der Spielercharakter wurde nicht gefunden.")
+        finally:
+            verbindung.close()
+
+    @staticmethod
+    def _charakterwerte_pruefen(name, stufe):
+        name = name.strip()
+        if not name:
+            raise ValueError("Der Spielercharakter braucht einen Namen.")
+        if type(stufe) is not int or not 1 <= stufe <= 20:
+            raise ValueError("Die Charakterstufe muss zwischen 1 und 20 liegen.")
+        return name
+
+    def kampagnen_auflisten(self):
+        verbindung = self.datenbank_oeffnen()
+        try:
+            return verbindung.execute(
+                "SELECT id, name, notes FROM campaigns ORDER BY name, id"
+            ).fetchall()
+        finally:
+            verbindung.close()
+
+    def kampagne_anlegen(self, name, notizen):
+        name = self._kampagnenname_pruefen(name)
+        verbindung = self.datenbank_oeffnen()
+        try:
+            with verbindung:
+                ergebnis = verbindung.execute(
+                    "INSERT INTO campaigns (name, notes) VALUES (?, ?)", (name, notizen)
+                )
+                return ergebnis.lastrowid
+        finally:
+            verbindung.close()
+
+    def kampagne_bearbeiten(self, kampagnen_id, name, notizen):
+        name = self._kampagnenname_pruefen(name)
+        verbindung = self.datenbank_oeffnen()
+        try:
+            with verbindung:
+                ergebnis = verbindung.execute(
+                    "UPDATE campaigns SET name = ?, notes = ? WHERE id = ?",
+                    (name, notizen, kampagnen_id),
+                )
+                if ergebnis.rowcount == 0:
+                    raise ValueError("Die Kampagne wurde nicht gefunden.")
+        finally:
+            verbindung.close()
+
+    @staticmethod
+    def _kampagnenname_pruefen(name):
+        name = name.strip()
+        if not name:
+            raise ValueError("Die Kampagne braucht einen Namen.")
+        return name
+
+    def kampagne_loeschen(self, kampagnen_id):
+        verbindung = self.datenbank_oeffnen()
+        try:
+            with verbindung:
+                ergebnis = verbindung.execute("DELETE FROM campaigns WHERE id = ?", (kampagnen_id,))
+                if ergebnis.rowcount == 0:
+                    raise ValueError("Die Kampagne wurde nicht gefunden.")
+        finally:
+            verbindung.close()
+
+    def kampagnenzuordnungen_laden(self):
+        verbindung = self.datenbank_oeffnen()
+        try:
+            return dict(verbindung.execute(
+                "SELECT encounter_id, campaign_id FROM campaign_encounters"
+            ).fetchall())
+        finally:
+            verbindung.close()
+
+    def begegnung_kampagne_zuordnen(self, begegnungs_id, kampagnen_id):
+        verbindung = self.datenbank_oeffnen()
+        try:
+            with verbindung:
+                if kampagnen_id is None:
+                    verbindung.execute(
+                        "DELETE FROM campaign_encounters WHERE encounter_id = ?", (begegnungs_id,)
+                    )
+                else:
+                    verbindung.execute(
+                        """
+                        INSERT INTO campaign_encounters (encounter_id, campaign_id)
+                        VALUES (?, ?)
+                        ON CONFLICT (encounter_id) DO UPDATE SET campaign_id = excluded.campaign_id
+                        """,
+                        (begegnungs_id, kampagnen_id),
+                    )
+        finally:
+            verbindung.close()
 
     def begegnung_anlegen(self, name, notizen = ""):
         name = self._begegnungsname_pruefen(name)

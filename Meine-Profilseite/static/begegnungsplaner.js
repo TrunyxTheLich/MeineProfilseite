@@ -57,3 +57,31 @@ for (const formular of document.querySelectorAll(".bewertungsformular")) {
     begegnungBewerten(event);
   });
 }
+
+function entfernenEinrichten(button) {
+  button.addEventListener("click", () => {
+    const feld = button.closest(".entwurfsgruppe");
+    const hinzufuegen = feld.parentElement.querySelector("[data-entwurfsfeld]");
+    feld.remove();
+    hinzufuegen.focus();
+  });
+  button.hidden = false;
+}
+
+for (const button of document.querySelectorAll(".entwurfsfeld-entfernen")) {
+  entfernenEinrichten(button);
+}
+
+function entwurfsfeldHinzufuegen(button, vorlage) {
+  const feld = vorlage.content.cloneNode(true);
+  const name = feld.querySelector("input");
+  entfernenEinrichten(feld.querySelector(".entwurfsfeld-entfernen"));
+  button.before(feld);
+  name.focus();
+}
+
+for (const button of document.querySelectorAll("[data-entwurfsfeld]")) {
+  const vorlage = document.getElementById(button.dataset.entwurfsfeld);
+  button.addEventListener("click", () => entwurfsfeldHinzufuegen(button, vorlage));
+  button.hidden = false;
+}

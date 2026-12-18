@@ -43,3 +43,12 @@
 .nsc-wert {
   display: block;
 }
+
+.nsc-tabellenbereich {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+#nsc-tabelle {
+  min-width: 28rem;
+}

@@ -71,3 +71,80 @@
   background: transparent;
   color: #83372f;
 }
+
+.planer .bewertungsteilnehmer {
+  flex: 1 1 100%;
+  min-width: 0;
+  border: 1px solid #c5d8bf;
+  border-radius: .4rem;
+}
+
+.planer .bewertungsteilnehmer label {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.planer .entwurfsgruppe {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: .75rem;
+  min-width: 0;
+  border: 1px solid #c5d8bf;
+  border-radius: .4rem;
+}
+
+#monster-generator form > noscript {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.planer .entwurfszeilen {
+  display: grid;
+  flex: 1 1 100%;
+  gap: .75rem;
+  min-width: 0;
+}
+
+.planer .entwurfszeilen button {
+  justify-self: start;
+}
+
+.planer .entwurfsfeld-entfernen {
+  align-self: end;
+  border-color: #8e3b32;
+  background: transparent;
+  color: #83372f;
+}
+
+.planer {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.planer-sprung {
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+}
+
+.planer :is(p, li, label) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 36rem) {
+  .planer form label {
+    flex-basis: 100%;
+  }
+
+  .planer button,
+  .planer summary {
+    min-height: 2.75rem;
+  }
+
+  .planer summary {
+    padding-block: .4rem;
+  }
+
+  .planer details details {
+    margin-left: .35rem;
+  }
+}

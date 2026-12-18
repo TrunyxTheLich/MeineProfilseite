@@ -1,0 +1,62 @@
+{% macro monsterwerte(monster) %}
+  <p>{{ monster.tp }} TP · RK {{ monster.rk }} · CR {{ monster.cr }}</p>
+  <ul>
+    {% for name, bonus, wurf in monster.angriffe %}
+      <li>{{ name }} · Angriffsbonus {{ '%+d' | format(bonus) }} · {{ wurf }}</li>
+    {% endfor %}
+    {% for name, art, anzahl in monster.gegenstaende %}
+      <li>{{ anzahl }} × {{ name }} · {{ "Ausrüstung" if art == "ausruestung" else "Beute" }}</li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zufallsgeneratoren</title>
+  <link rel="stylesheet" href="{{ url_for('profil_css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='begegnungsplaner.css') }}">
+</head>
+<body>
+  <header id="start">
+    {% include "navigation.html" %}
+    <div class="einleitung"><h1>Zufallsgeneratoren</h1></div>
+  </header>
+  <main class="planer">
+    {% if not session.get("konto_id") %}
+      <p><a href="{{ url_for('konten.anmelden') }}">Anmelden</a>, um Kampagnen und Begegnungen zu speichern.</p>
+    {% endif %}
+    <section class="karte" id="monster">
+      <h2>Monster würfeln</h2>
+      <form method="get" action="{{ url_for('begegnungen.planer', _anchor='monster') }}">
+        <input type="hidden" name="wuerfeln" value="monster">
+        <label>Vorlage
+          <select name="vorlage">
+            {% for kennung, eintrag in vorlagen.items() %}
+              <option value="{{ kennung }}"{% if kennung == vorlage %} selected{% endif %}>{{ eintrag.titel }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button type="submit">Monster würfeln</button>
+      </form>
+      {% if fehler %}<p role="alert">{{ fehler }}</p>{% endif %}
+      {% if monster %}
+        <h3>{{ monster.name }}</h3>
+        {{ monsterwerte(monster) }}
+      {% endif %}
+    </section>
+    <section class="karte" id="zufallsbegegnung">
+      <h2>Zufallsbegegnung</h2>
+      <form method="get" action="{{ url_for('begegnungen.planer', _anchor='zufallsbegegnung') }}">
+        <button type="submit" name="wuerfeln" value="begegnung">Begegnung würfeln</button>
+      </form>
+      {% for anzahl, monster in gegner %}
+        <h3>{{ anzahl }} × {{ monster.name }}</h3>
+        {{ monsterwerte(monster) }}
+      {% endfor %}
+    </section>
+    <p><a href="{{ url_for('nsc.generator') }}">NSCs würfeln</a></p>
+  </main>
+</body>
+</html>

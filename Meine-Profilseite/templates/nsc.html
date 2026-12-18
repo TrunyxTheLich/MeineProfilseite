@@ -34,6 +34,7 @@
     {% if ergebnisse %}
     <section class="karte nsc-karte" aria-labelledby="ergebnisse">
       <h2 id="ergebnisse">Gewürfelte NSCs</h2>
+      <div class="nsc-tabellenbereich" tabindex="0" role="region" aria-label="Gewürfelte NSCs">
       <table id="nsc-tabelle">
         <thead><tr><th scope="col">Name</th><th scope="col">Rasse</th><th scope="col">Profession</th><th scope="col">Werte</th></tr></thead>
         <tbody>
@@ -51,6 +52,7 @@
           {% endfor %}
         </tbody>
       </table>
+      </div>
       <p id="nsc-seite" aria-live="polite">{{ ergebnisse|length }} NSCs</p>
       <div class="nsc-aktionen">
         <button type="button" id="nsc-zurueck" hidden>Zurück</button>
